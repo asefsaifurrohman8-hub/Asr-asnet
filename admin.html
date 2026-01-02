@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Admin Super Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0066FF; --bg: #F5F7FA; --white: #ffffff; --success: #10B981; --warning: #F59E0B; --danger: #EF4444; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; -webkit-tap-highlight-color:transparent; }
+        body { background:var(--bg); padding-bottom:90px; }
+        
+        /* HEADER */
+        .header { background:var(--white); padding:15px; position:sticky; top:0; z-index:50; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.05); }
+        .header-profile { display:flex; align-items:center; gap:10px; }
+        .header-profile img { width:40px; height:40px; border-radius:50%; background:#eee; object-fit:cover; border:1px solid #ddd; }
+        
+        .container { padding:20px; }
+        .card { background:var(--white); padding:15px; border-radius:16px; margin-bottom:15px; box-shadow:0 2px 5px rgba(0,0,0,0.03); }
+        
+        /* MENU GRID */
+        .menu-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; text-align:center; margin-top:15px; }
+        .menu-item { background:var(--white); padding:15px 5px; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.05); cursor:pointer; }
+        .menu-item i { font-size:20px; margin-bottom:5px; display:block; }
+        .menu-item small { font-size:10px; font-weight:600; color:#555; }
+
+        /* TABS */
+        .tab-view { display:none; animation: fadeIn 0.3s; } 
+        .tab-view.active { display:block; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        /* LIST ITEMS */
+        .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eee; }
+        
+        /* ORDER CARD */
+        .order-card { border-left:4px solid var(--primary); padding:15px; background:white; border-radius:12px; margin-bottom:10px; box-shadow:0 2px 4px rgba(0,0,0,0.05); }
+        .badge { padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold; text-transform:uppercase; }
+        .badge-pending { background:#FEF3C7; color:#D97706; }
+        .badge-process { background:#DBEAFE; color:#1E40AF; }
+        .badge-done { background:#D1FAE5; color:#065F46; }
+        .badge-cod { background:#374151; color:white; }
+        
+        /* CHAT UI */
+        .contact-item { display:flex; align-items:center; gap:10px; padding:15px; background:white; border-bottom:1px solid #f0f0f0; cursor:pointer; }
+        .avatar { width:40px; height:40px; background:#e0e7ff; color:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+        #chatRoomView { display:none; flex-direction:column; height:calc(100vh - 140px); background:#e5ddd5; position:fixed; top:60px; left:0; right:0; bottom:70px; z-index:60; }
+        .chat-msgs { flex:1; overflow-y:auto; padding:15px; display:flex; flex-direction:column; gap:10px; }
+        .msg { max-width:80%; padding:8px 12px; border-radius:8px; font-size:13px; }
+        .msg.me { background:#dcf8c6; align-self:flex-end; } .msg.other { background:white; align-self:flex-start; }
+        .chat-input { padding:10px; background:white; display:flex; gap:10px; }
+
+        /* SETTINGS PROFILE */
+        .profile-edit-container { text-align:center; margin-bottom:20px; }
+        .avatar-lg { width:80px; height:80px; border-radius:50%; background:#eee; margin:0 auto 10px; overflow:hidden; border:2px solid var(--primary); }
+        .avatar-lg img { width:100%; height:100%; object-fit:cover; }
+        
+        /* HIDDEN FILE INPUT */
+        .file-upload-btn {
+            background: #f3f4f6; color: #333; padding: 8px 15px; border-radius: 20px;
+            font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #ddd;
+            display: inline-block; margin-top: 5px;
+        }
+
+        /* INPUTS & BTNS */
+        input, select { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:10px; background:#fafafa; }
+        .btn { padding:10px; border:none; border-radius:8px; cursor:pointer; width:100%; font-weight:bold; font-size:12px; transition:0.2s; }
+        .btn:active { transform:scale(0.98); }
+        .btn-primary { background:var(--primary); color:white; }
+        .btn-success { background:var(--success); color:white; }
+        .btn-danger { background:var(--danger); color:white; }
+        .btn-sm { width:auto; padding:6px 12px; }
+
+        /* BOTTOM NAV */
+        .bottom-nav { position:fixed; bottom:0; width:100%; background:var(--white); height:70px; display:flex; justify-content:space-around; align-items:center; border-top:1px solid #eee; z-index:100; }
+        .nav-btn { display:flex; flex-direction:column; align-items:center; color:#999; font-size:10px; cursor:pointer; }
+        .nav-btn.active { color:var(--primary); }
+        .nav-btn i { font-size:22px; margin-bottom:3px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-profile">
+        <img src="https://via.placeholder.com/40" id="adminPhoto" alt="Admin">
+        <div>
+            <h4 id="adminNameDisplay">Admin</h4>
+            <small style="color:green; font-size:10px;">● Online</small>
+        </div>
+    </div>
+    <i class="fas fa-sign-out-alt" onclick="doLogout()" style="font-size:20px; color:#666; cursor:pointer;"></i>
+</div>
+
+<div class="container">
+    
+    <div id="tab-home" class="tab-view active">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+            <div class="card" style="background:var(--primary); color:white; margin:0;">
+                <small>Omzet Hari Ini</small><h2 id="statRev">Rp 0</h2>
+            </div>
+            <div class="card" style="background:white; margin:0; border:1px solid #eee;">
+                <small>Pending</small><h2 id="statPending" style="color:var(--warning)">0</h2>
+            </div>
+        </div>
+
+        <div class="card" style="border:1px solid #bfdbfe; background:#eff6ff;">
+            <h4><i class="fas fa-user-check"></i> Approval Kurir</h4>
+            <div id="approvalList" style="margin-top:10px;">
+                <small>Memuat data...</small>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-item" onclick="switchTab('orders')"><i class="fas fa-list-alt" style="color:var(--primary)"></i><small>Pesanan</small></div>
+            <div class="menu-item" onclick="switchTab('users')"><i class="fas fa-users" style="color:var(--warning)"></i><small>Agen/Kurir</small></div>
+            <div class="menu-item" onclick="switchTab('paket')"><i class="fas fa-tags" style="color:var(--success)"></i><small>Paket</small></div>
+            <div class="menu-item" onclick="switchTab('settings')"><i class="fas fa-cog" style="color:#666"></i><small>Setting</small></div>
+        </div>
+    </div>
+
+    <div id="tab-orders" class="tab-view">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>Daftar Pesanan</h3>
+            <select id="filterStatus" onchange="loadOrders()" style="width:auto; margin:0; padding:5px;">
+                <option value="all">Semua</option>
+                <option value="pending">Pending</option>
+                <option value="proses">Proses</option>
+                <option value="selesai">Selesai</option>
+            </select>
+        </div>
+        <div id="orderList"></div>
+    </div>
+
+    <div id="tab-stock" class="tab-view">
+        <div class="card">
+            <h4><i class="fas fa-paper-plane"></i> Kirim Stok ke Kurir</h4>
+            <form onsubmit="sendStock(event)">
+                <label style="font-size:12px;">Pilih Kurir:</label>
+                <select id="courierSelect" required></select>
+                <label style="font-size:12px;">Pilih Paket:</label>
+                <select id="stockPkgSelect" required></select>
+                <input type="number" id="qtyStock" placeholder="Jumlah Fisik" required>
+                <button type="submit" class="btn btn-primary">Kirim Stok</button>
+            </form>
+        </div>
+        <div class="card">
+            <h4>Riwayat Distribusi</h4>
+            <div id="stockHistoryList"><small>Belum ada riwayat.</small></div>
+        </div>
+    </div>
+
+    <div id="tab-paket" class="tab-view">
+        <div class="card">
+            <h4>Tambah Paket Voucher</h4>
+            <form onsubmit="addPackage(event)">
+                <input type="text" id="newPkgName" placeholder="Nama Paket (mis: Harian 3 Jam)" required>
+                <input type="number" id="newPkgPrice" placeholder="Harga Jual (Rp)" required>
+                <button type="submit" class="btn btn-success">+ Tambah Paket</button>
+            </form>
+        </div>
+        <h3>Daftar Paket</h3>
+        <div id="packageList"></div>
+    </div>
+
+    <div id="tab-users" class="tab-view">
+        <div class="card">
+            <h4>Daftar Agen & Kurir</h4>
+            <div id="userManagementList"></div>
+        </div>
+    </div>
+
+    <div id="tab-chat" class="tab-view">
+        <h3 style="margin-bottom:10px;">Pesan Masuk</h3>
+        <div id="contactList"></div>
+        
+        <div id="chatRoomView">
+            <div style="background:var(--primary); color:white; padding:15px; display:flex; gap:10px; align-items:center;">
+                <i class="fas fa-arrow-left" onclick="closeChat()"></i> <b id="chatName">User</b>
+            </div>
+            <div id="chatMsgs" class="chat-msgs"></div>
+            <div class="chat-input">
+                <input type="text" id="msgInput" placeholder="Ketik pesan...">
+                <button onclick="sendMsg()" style="width:auto;" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-settings" class="tab-view">
+        <div class="card">
+            <h4>Edit Profil Admin</h4>
+            
+            <div class="profile-edit-container">
+                <div class="avatar-lg">
+                    <img src="https://via.placeholder.com/80" id="settingProfileImg" alt="Profile">
+                </div>
+                
+                <label for="uploadPhotoInput" class="file-upload-btn">
+                    <i class="fas fa-camera"></i> Ganti Foto (Galeri)
+                </label>
+                <input type="file" id="uploadPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this)">
+                
+                <input type="hidden" id="base64PhotoString">
+            </div>
+
+            <label style="font-size:12px; font-weight:bold;">Nama Admin:</label>
+            <input type="text" id="setAdminName" placeholder="Nama Tampilan Admin">
+            
+            <button onclick="saveProfile()" class="btn btn-primary">Simpan Profil</button>
+        </div>
+
+        <div class="card">
+            <h4>Rekening Pembayaran</h4>
+            <input type="text" id="setBank" placeholder="Nama Bank / E-Wallet">
+            <input type="text" id="setRek" placeholder="Nomor Rekening">
+            <button onclick="addBank()" class="btn btn-success">Tambah Rekening</button>
+            <div id="bankList" style="margin-top:10px;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-btn active" onclick="switchTab('home')" id="nav-home"><i class="fas fa-home"></i>Home</div>
+    <div class="nav-btn" onclick="switchTab('orders')" id="nav-orders"><i class="fas fa-box"></i>Order</div>
+    <div class="nav-btn" onclick="switchTab('stock')" id="nav-stock"><i class="fas fa-cubes"></i>Stok</div>
+    <div class="nav-btn" onclick="switchTab('chat')" id="nav-chat"><i class="fas fa-comments"></i>Chat</div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+    import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, addDoc, deleteDoc, orderBy, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+    // CONFIG FIREBASE (GANTI DENGAN MILIKMU)
+    const firebaseConfig = { apiKey: "AIzaSyC__r1pvI9_Yr9LA-PxlFvMJqOyINV8OGw", authDomain: "voucher-63a94.firebaseapp.com", projectId: "voucher-63a94", storageBucket: "voucher-63a94.firebasestorage.app", messagingSenderId: "378654856866", appId: "1:378654856866:web:5c02a841fd1fcf9480e9fb" };
+    const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+
+    let currentUser = null;
+    let activeChatPartner = null;
+    let chatUnsub = null;
+    let couriersListGlobal = [];
+
+    // --- AUTH ---
+    onAuthStateChanged(auth, async(u) => {
+        if(u) {
+            const d = await getDoc(doc(db, "users", u.uid));
+            if(d.exists() && d.data().role === 'admin') {
+                currentUser = u;
+                initAdmin();
+            } else { window.location.href='index.html'; }
+        } else { window.location.href='index.html'; }
+    });
+
+    function initAdmin() {
+        loadApproval();
+        loadOrders();
+        loadContacts();
+        loadCouriersAndPackages();
+        loadUsersManagement();
+        loadSettings();
+        
+        // Load Profil
+        getDoc(doc(db, "users", currentUser.uid)).then(s => {
+            if(s.exists()) {
+                const data = s.data();
+                if(data.name) {
+                    document.getElementById('adminNameDisplay').innerText = data.name;
+                    document.getElementById('setAdminName').value = data.name;
+                }
+                if(data.photoUrl) {
+                    document.getElementById('adminPhoto').src = data.photoUrl;
+                    document.getElementById('settingProfileImg').src = data.photoUrl;
+                    document.getElementById('base64PhotoString').value = data.photoUrl;
+                }
+            }
+        });
+    }
+
+    // --- FITUR BARU: UPLOAD FOTO DARI GALERI ---
+    window.handlePhotoUpload = (input) => {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+
+            // Cek Ukuran File (Limit 500KB agar database tidak berat)
+            if (file.size > 500 * 1024) {
+                alert("Ukuran foto terlalu besar! Maksimal 500KB. Silakan pilih foto lain atau screenshot dulu foto Anda agar ukurannya kecil.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Tampilkan Preview
+                document.getElementById('settingProfileImg').src = e.target.result;
+                // Simpan String Base64 ke Hidden Input
+                document.getElementById('base64PhotoString').value = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // 1. APPROVAL KURIR
+    function loadApproval() {
+        onSnapshot(query(collection(db, "users"), where("kurirStatus", "==", "pending")), (snap) => {
+            const div = document.getElementById('approvalList'); div.innerHTML = '';
+            if(snap.empty) return div.innerHTML = '<small style="color:gray">Tidak ada permintaan baru.</small>';
+            snap.forEach(d => {
+                const u = d.data();
+                div.innerHTML += `
+                    <div class="list-item">
+                        <div><b>${u.name}</b><br><small>${u.email}</small></div>
+                        <div>
+                            <button onclick="approve('${d.id}', true)" class="btn btn-primary btn-sm">Terima</button>
+                            <button onclick="approve('${d.id}', false)" class="btn btn-danger btn-sm">Tolak</button>
+                        </div>
+                    </div>`;
+            });
+        });
+    }
+    window.approve = async (uid, ok) => {
+        await updateDoc(doc(db, "users", uid), { isKurir: ok, kurirStatus: ok ? 'approved' : 'rejected' });
+    };
+
+    // 2. ORDERS
+    function loadOrders() {
+        onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+            const oDiv = document.getElementById('orderList'); 
+            const filter = document.getElementById('filterStatus').value;
+            oDiv.innerHTML = '';
+            let rev = 0, pending = 0;
+
+            snap.forEach(d => {
+                const o = d.data(); const id = d.id;
+                if(o.status === 'pending') pending++;
+                if(o.status === 'selesai') rev += (o.totalPrice || 0);
+                if(filter !== 'all' && o.status !== filter) return;
+
+                let badge = o.status==='selesai'?'badge-done':(o.status==='proses'?'badge-process':'badge-pending');
+                let paymentBadge = o.paymentMethod === 'cod' ? '<span class="badge badge-cod">COD</span>' : '<span class="badge badge-process">Transfer</span>';
+                
+                let courierOpts = `<option value="">-- Pilih Kurir --</option>`;
+                couriersListGlobal.forEach(c => {
+                    let sel = o.courierId === c.id ? 'selected' : '';
+                    courierOpts += `<option value="${c.id}" ${sel}>${c.name}</option>`;
+                });
+
+                let actionBtns = '';
+                if(o.status !== 'selesai' && o.status !== 'ditolak') {
+                    actionBtns = `
+                        <div style="display:flex; gap:5px; margin-top:10px;">
+                            <button onclick="updateStatus('${id}', 'proses')" class="btn btn-primary" style="font-size:10px;">Proses</button>
+                            <button onclick="updateStatus('${id}', 'selesai')" class="btn btn-success" style="font-size:10px;">Selesai</button>
+                            <button onclick="updateStatus('${id}', 'ditolak')" class="btn btn-danger" style="font-size:10px;">Tolak</button>
+                        </div>
+                    `;
+                }
+
+                let proofImg = o.paymentMethod === 'transfer' && o.proofImage ? 
+                    `<br><a href="${o.proofImage}" target="_blank" style="font-size:10px; color:blue;">Lihat Bukti</a>` : '';
+
+                oDiv.innerHTML += `
+                    <div class="order-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                            <b>${o.agenName}</b> 
+                            <div>${paymentBadge} <span class="badge ${badge}">${o.status}</span></div>
+                        </div>
+                        <small>${o.packageName} x${o.qty} = <b>Rp ${(o.totalPrice||0).toLocaleString()}</b></small>
+                        <br><small style="color:gray">${o.agenAddress}</small>${proofImg}
+                        <div style="margin-top:10px; background:#f9f9f9; padding:8px; border-radius:8px;">
+                            <small>Assign Kurir:</small><select onchange="assignCourier('${id}', this.value)" style="margin:0; padding:5px;">${courierOpts}</select>
+                            ${actionBtns}
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('statRev').innerText = 'Rp ' + rev.toLocaleString();
+            document.getElementById('statPending').innerText = pending;
+        });
+    }
+    
+    window.assignCourier = async (oid, cid) => {
+        if(!cid) return;
+        let cName = couriersListGlobal.find(c=>c.id===cid)?.name || 'Kurir';
+        await updateDoc(doc(db, "orders", oid), { courierId: cid, courierName: cName, status: 'proses' });
+    };
+    window.updateStatus = async (oid, status) => {
+        if(confirm('Ubah status pesanan?')) await updateDoc(doc(db, "orders", oid), { status: status });
+    };
+
+    // 3. STOK & PAKET
+    function loadCouriersAndPackages() {
+        onSnapshot(query(collection(db, "users"), where("isKurir", "==", true)), (snap) => {
+            const s = document.getElementById('courierSelect'); s.innerHTML = '<option value="">Pilih Kurir</option>';
+            couriersListGlobal = [];
+            snap.forEach(d => {
+                couriersListGlobal.push({id: d.id, name: d.data().name});
+                s.innerHTML += `<option value="${d.id}">${d.data().name}</option>`;
+            });
+            loadOrders();
+        });
+
+        onSnapshot(collection(db, "paket_voucher"), (snap) => {
+            const list = document.getElementById('packageList');
+            const select = document.getElementById('stockPkgSelect');
+            list.innerHTML = ''; select.innerHTML = '<option value="">Pilih Paket</option>';
+            snap.forEach(d => {
+                const p = d.data();
+                select.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+                list.innerHTML += `
+                    <div class="list-item">
+                        <div><b>${p.name}</b> <small>Rp ${p.price}</small></div>
+                        <button onclick="deleteDocItem('paket_voucher', '${d.id}')" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </div>`;
+            });
+        });
+        
+        onSnapshot(query(collection(db, "voucher_stok"), orderBy("date", "desc")), (snap) => {
+             const h = document.getElementById('stockHistoryList'); h.innerHTML = '';
+             snap.forEach(d => {
+                 const s = d.data();
+                 h.innerHTML += `<div style="font-size:12px; border-bottom:1px solid #eee; padding:5px;">Kirim <b>${s.qty}</b> ${s.item} ke ID:${s.courierId.substr(0,5)}...</div>`;
+             });
+        });
+    }
+
+    window.addPackage = async (e) => {
+        e.preventDefault();
+        await addDoc(collection(db, "paket_voucher"), {
+            name: document.getElementById('newPkgName').value, price: parseInt(document.getElementById('newPkgPrice').value)
+        }); e.target.reset();
+    };
+
+    window.sendStock = async(e) => {
+        e.preventDefault();
+        await addDoc(collection(db, "voucher_stok"), {
+            courierId: document.getElementById('courierSelect').value, item: document.getElementById('stockPkgSelect').value,
+            qty: document.getElementById('qtyStock').value, date: serverTimestamp()
+        }); alert("Stok Terkirim"); e.target.reset();
+    };
+
+    // 4. USER LIST
+    function loadUsersManagement() {
+        onSnapshot(collection(db, "users"), (snap) => {
+            const list = document.getElementById('userManagementList'); list.innerHTML = '';
+            snap.forEach(d => {
+                const u = d.data();
+                if(u.role !== 'admin') {
+                    let roleLabel = u.isKurir ? '<span class="badge badge-process">Kurir</span>' : '<span class="badge badge-pending">Agen</span>';
+                    list.innerHTML += `<div class="list-item"><div><b>${u.name}</b> ${roleLabel}<br><small>${u.email}</small></div><small>Aktif</small></div>`;
+                }
+            });
+        });
+    }
+
+    // 5. CHAT
+    function loadContacts() {
+        onSnapshot(collection(db, "users"), (snap) => {
+            const div = document.getElementById('contactList'); div.innerHTML = '';
+            snap.forEach(d => {
+                const u = d.data();
+                if(d.id !== currentUser.uid) { 
+                    div.innerHTML += `
+                        <div class="contact-item" onclick="openChat('${d.id}', '${u.name}')">
+                            <div class="avatar">${u.name[0]}</div>
+                            <div><b>${u.name}</b><br><small>${u.role}</small></div>
+                        </div>`;
+                }
+            });
+        });
+    }
+    window.openChat = (uid, name) => {
+        activeChatPartner = uid;
+        document.getElementById('chatRoomView').style.display = 'flex';
+        document.getElementById('chatName').innerText = name;
+        if(chatUnsub) chatUnsub();
+        const q = query(collection(db, "chats"), where("participants", "array-contains", currentUser.uid), orderBy("createdAt", "asc"));
+        chatUnsub = onSnapshot(q, (snap) => {
+            const box = document.getElementById('chatMsgs'); box.innerHTML = '';
+            snap.forEach(d => {
+                const m = d.data();
+                if((m.senderId === currentUser.uid && m.receiverId === uid) || (m.senderId === uid && m.receiverId === currentUser.uid)) {
+                    box.innerHTML += `<div class="msg ${m.senderId === currentUser.uid ? 'me' : 'other'}">${m.text}</div>`;
+                }
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+    };
+    window.closeChat = () => { document.getElementById('chatRoomView').style.display = 'none'; };
+    window.sendMsg = async() => {
+        const txt = document.getElementById('msgInput').value;
+        if(!txt || !activeChatPartner) return;
+        await addDoc(collection(db, "chats"), {
+            text: txt, senderId: currentUser.uid, receiverId: activeChatPartner,
+            participants: [currentUser.uid, activeChatPartner], createdAt: serverTimestamp()
+        }); document.getElementById('msgInput').value = '';
+    };
+
+    // 6. SETTINGS (FOTO PROFIL BASE64)
+    function loadSettings() {
+        onSnapshot(collection(db, "admin_accounts"), (snap) => {
+            const d = document.getElementById('bankList'); d.innerHTML = '';
+            snap.forEach(doc => {
+                 d.innerHTML += `<div style="display:flex; justify-content:space-between; padding:5px; border-bottom:1px solid #eee;">
+                    <small>${doc.data().bank} - ${doc.data().no}</small>
+                    <i class="fas fa-trash" style="color:red; cursor:pointer;" onclick="deleteDocItem('admin_accounts', '${doc.id}')"></i>
+                 </div>`;
+            });
+        });
+    }
+    
+    window.saveProfile = async () => {
+        const name = document.getElementById('setAdminName').value;
+        // Ambil Data Base64 dari Hidden Input
+        const photo = document.getElementById('base64PhotoString').value;
+        
+        try {
+            await updateDoc(doc(db, "users", currentUser.uid), { name: name, photoUrl: photo });
+            
+            // Update Tampilan Langsung
+            document.getElementById('adminNameDisplay').innerText = name;
+            if(photo) document.getElementById('adminPhoto').src = photo;
+            
+            alert("Profil Disimpan!");
+        } catch(e) { alert("Gagal Simpan: " + e.message); }
+    };
+    
+    window.addBank = async () => {
+        await addDoc(collection(db, "admin_accounts"), { bank: document.getElementById('setBank').value, no: document.getElementById('setRek').value });
+        document.getElementById('setBank').value = ''; document.getElementById('setRek').value = '';
+    };
+
+    // UTILS
+    window.switchTab = (t) => {
+        document.querySelectorAll('.tab-view').forEach(e=>e.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+        document.getElementById(`tab-${t}`).classList.add('active');
+        if(['home','orders','stock','chat'].includes(t)) document.getElementById(`nav-${t}`).classList.add('active');
+    };
+    window.doLogout = () => signOut(auth);
+    window.deleteDocItem = async (c, i) => { if(confirm('Hapus?')) await deleteDoc(doc(db, c, i)); }
+    window.loadOrders = loadOrders; 
+</script>
+
+</body>
+</html>

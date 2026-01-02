@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mitra & Kurir Apps Pro</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. DESIGN SYSTEM --- */
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1E40AF;
+            --kurir: #F97316;
+            --kurir-dark: #C2410C;
+            --bg-body: #F8FAFC;
+            --white: #FFFFFF;
+            --text-main: #0F172A;
+            --text-sec: #64748B;
+            --border: #E2E8F0;
+            --success: #10B981;
+            --danger: #EF4444;
+            --radius: 12px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color:transparent; }
+        body { background:var(--bg-body); color:var(--text-main); padding-bottom:100px; min-height:100vh; }
+
+        /* --- 2. HEADER & LAYOUT --- */
+        .app-header {
+            background:var(--white); padding:15px 20px; position:sticky; top:0; z-index:100;
+            display:flex; justify-content:space-between; align-items:center;
+            border-bottom:1px solid var(--border); padding-top:max(15px, env(safe-area-inset-top));
+        }
+        .user-nav { display:flex; align-items:center; gap:12px; }
+        .avatar-circle { width:42px; height:42px; border-radius:50%; object-fit:cover; border:1px solid var(--border); background:#eee; }
+        
+        /* Switch Mode Button */
+        .mode-btn {
+            background:#EFF6FF; color:var(--primary); border:1px solid #BFDBFE;
+            padding:8px 14px; border-radius:20px; font-size:11px; font-weight:700;
+            cursor:pointer; display:flex; align-items:center; gap:6px; transition:0.2s;
+        }
+        .mode-btn.active-kurir { background:#FFF7ED; color:var(--kurir); border-color:#FED7AA; }
+
+        .container { padding:20px; max-width:480px; margin:0 auto; }
+        .card { background:var(--white); padding:20px; border-radius:var(--radius); box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom:15px; position:relative; }
+
+        /* --- 3. DASHBOARD WIDGETS --- */
+        .banner-card {
+            background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:white;
+            padding:25px; border-radius:var(--radius); margin-bottom:20px;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .banner-kurir { background:linear-gradient(135deg, var(--kurir), var(--kurir-dark)); }
+
+        .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+        .menu-box { 
+            background:var(--white); padding:15px; border-radius:var(--radius); text-align:center; 
+            border:1px solid var(--border); cursor:pointer; transition:0.2s;
+        }
+        .menu-box:active { transform:scale(0.98); background:#f9f9f9; }
+
+        /* --- DASHBOARD STOK MODERN --- */
+.stok-dashboard { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr 1fr; 
+    gap: 10px; 
+    margin-top: 15px; 
+}
+
+.stok-card { 
+    padding: 15px 5px; 
+    border-radius: 12px; 
+    text-align: center; 
+    border: 1px solid transparent;
+    transition: transform 0.2s;
+}
+
+/* Warna Spesifik per Kartu */
+.stok-in { 
+    background: #ECFDF5; /* Hijau Pucat */
+    border-color: #A7F3D0;
+}
+.stok-out { 
+    background: #FEF2F2; /* Merah Pucat */
+    border-color: #FECACA;
+}
+.stok-sisa { 
+    background: #EFF6FF; /* Biru Pucat (Biar beda dari orange kurir) */
+    border-color: #BFDBFE;
+}
+
+/* Typography Angka & Label */
+.stok-val { 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 22px; 
+    font-weight: 800; 
+    color: #111827; /* Hitam Pekat (Jelas) */
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+.stok-lbl { 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 10px; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+}
+
+/* Warna Label Khusus */
+.lbl-in { color: #059669; } /* Hijau Tua */
+.lbl-out { color: #DC2626; } /* Merah Tua */
+.lbl-sisa { color: #2563EB; } /* Biru Tua */
+
+        /* --- 4. FORM ELEMENTS --- */
+        .form-group { margin-bottom:15px; }
+        .form-label { display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--text-sec); }
+        input, select, textarea { 
+            width:100%; padding:12px; border:1px solid var(--border); border-radius:10px; 
+            font-size:14px; background:white; outline:none; transition:0.2s;
+        }
+        input:focus, textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.1); }
+
+        .btn { 
+            width:100%; padding:14px; border:none; border-radius:12px; font-weight:700; 
+            font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px; 
+        }
+        .btn-primary { background:var(--primary); color:white; }
+        .btn-kurir { background:var(--kurir); color:white; }
+        .btn-success { background:var(--success); color:white; }
+        .btn-danger { background:var(--danger); color:white; }
+        .btn-outline { background:white; border:1px solid var(--border); color:var(--text-main); }
+        
+        .btn-wa { background:#25D366; color:white; text-decoration:none; padding:8px 12px; border-radius:8px; font-size:12px; display:inline-flex; align-items:center; gap:5px; }
+
+        /* --- 5. CHAT ROOM (WA STYLE) --- */
+        .chat-overlay { position:fixed; inset:0; background:#E5DDD5; z-index:200; display:none; flex-direction:column; }
+        .chat-header { background:var(--primary); color:white; padding:15px; display:flex; align-items:center; gap:10px; padding-top:max(15px, env(safe-area-inset-top)); }
+        .chat-header.k-theme { background:var(--kurir); }
+        .chat-content { flex:1; overflow-y:auto; padding:15px; display:flex; flex-direction:column; gap:10px; }
+        
+        .chat-bubble { max-width:80%; padding:10px 14px; border-radius:12px; font-size:14px; position:relative; box-shadow:0 1px 1px rgba(0,0,0,0.1); }
+        .bubble-me { background:#DCF8C6; align-self:flex-end; border-top-right-radius:0; }
+        .bubble-them { background:white; align-self:flex-start; border-top-left-radius:0; }
+        .chat-time { font-size:10px; color:#999; text-align:right; margin-top:4px; }
+        
+        .chat-footer { background:white; padding:10px; display:flex; gap:10px; align-items:center; padding-bottom:max(10px, env(safe-area-inset-bottom)); }
+
+        /* --- 6. UTILS & COMPONENTS --- */
+        .hidden { display:none !important; }
+        .view-section { display:none; animation:fadeIn 0.25s ease-out; }
+        .view-section.active { display:block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+        .badge { padding:4px 8px; border-radius:6px; font-size:10px; font-weight:700; text-transform:uppercase; }
+        .st-pending { background:#FEF3C7; color:#D97706; }
+        .st-process { background:#EFF6FF; color:#1D4ED8; }
+        .st-done { background:#DCFCE7; color:#166534; }
+        .st-cod { background:#334155; color:white; }
+
+        .upload-area { border:2px dashed var(--border); padding:20px; text-align:center; border-radius:12px; margin-top:10px; cursor:pointer; color:var(--text-sec); }
+        .img-preview { width:100%; height:auto; margin-top:10px; border-radius:8px; display:none; }
+
+        /* --- 7. BOTTOM NAV --- */
+        .bottom-nav { 
+            position:fixed; bottom:0; left:0; right:0; background:white; height:75px; 
+            display:flex; justify-content:space-around; align-items:center; 
+            border-top:1px solid var(--border); z-index:100; padding-bottom:env(safe-area-inset-bottom);
+        }
+        .nav-icon { display:flex; flex-direction:column; align-items:center; color:var(--text-sec); font-size:10px; width:33%; cursor:pointer; transition:0.2s; }
+        .nav-icon i { font-size:22px; margin-bottom:4px; }
+        .nav-icon.active { color:var(--primary); font-weight:700; transform:translateY(-2px); }
+        .nav-icon.active.k-mode { color:var(--kurir); }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="user-nav">
+            <img src="https://via.placeholder.com/40" id="headerAvatar" class="avatar-circle">
+            <div>
+                <h4 id="headerName" style="font-size:14px; font-weight:700; margin:0;">Memuat...</h4>
+                <small id="headerRole" style="font-size:11px; color:gray;">Agen</small>
+            </div>
+        </div>
+        <div id="switchBtn" class="mode-btn hidden" onclick="toggleMode()">
+            <i class="fas fa-sync-alt"></i> <span id="switchText">Ke Kurir</span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div id="view-agen-home" class="view-section active">
+            <div class="banner-card">
+                <div>
+                    <h2 style="margin-bottom:5px;">Halo, Mitra!</h2>
+                    <p style="font-size:12px; opacity:0.9;">Stok voucher aman? Pesan sekarang.</p>
+                </div>
+                <i class="fas fa-shopping-bag" style="font-size:35px; opacity:0.3;"></i>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-box" onclick="navTo('order')">
+                    <i class="fas fa-cart-plus" style="font-size:28px; color:var(--primary); margin-bottom:10px;"></i>
+                    <div style="font-weight:700; font-size:13px;">Buat Pesanan</div>
+                </div>
+                <div class="menu-box" onclick="navTo('history-agen')">
+                    <i class="fas fa-history" style="font-size:28px; color:#F59E0B; margin-bottom:10px;"></i>
+                    <div style="font-weight:700; font-size:13px;">Riwayat</div>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom:12px; font-size:13px; color:var(--text-sec); letter-spacing:0.5px;">PESANAN AKTIF</h4>
+            <div id="agenActiveOrders">
+                <div style="text-align:center; padding:30px; color:#999; font-size:12px;">Memuat data pesanan...</div>
+            </div>
+        </div>
+
+
+        <div id="view-kurir-home" class="view-section">
+            <div class="banner-card banner-kurir">
+                <div style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2 style="font-size:20px;">Mode Kurir</h2>
+                        <span style="font-size:10px; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:6px;">STATUS: AKTIF</span>
+                    </div>
+                    
+                    <div class="stok-dashboard">
+    <div class="stok-card stok-in">
+        <div class="stok-val" id="valMasuk">0</div>
+        <div class="stok-lbl lbl-in">Diterima</div>
+    </div>
+    
+    <div class="stok-card stok-out">
+        <div class="stok-val" id="valKeluar">0</div>
+        <div class="stok-lbl lbl-out">Terjual</div>
+    </div>
+    
+    <div class="stok-card stok-sisa">
+        <div class="stok-val" id="valSisa">0</div>
+        <div class="stok-lbl lbl-sisa">Sisa Stok</div>
+            </div>
+            </div>          
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <button class="btn btn-outline" style="flex:1; padding:10px;" onclick="openReportModal()">
+                    <i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i> Lapor
+                </button>
+                <button class="btn btn-outline" style="flex:1; padding:10px;" onclick="navTo('history-kurir')">
+                    <i class="fas fa-list-alt" style="color:var(--text-sec)"></i> Riwayat
+                </button>
+            </div>
+
+            <h4 style="margin-bottom:12px; font-size:13px; color:var(--text-sec); letter-spacing:0.5px;">TUGAS PENGANTARAN</h4>
+            <div id="kurirTaskList">
+                <div style="text-align:center; padding:30px; color:#999; font-size:12px;">Memuat tugas...</div>
+            </div>
+        </div>
+
+
+        <div id="view-order" class="view-section">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <h3>Form Pesanan</h3>
+                    <i class="fas fa-times" onclick="navTo('home')" style="cursor:pointer; color:#999; font-size:20px;"></i>
+                </div>
+
+                <form onsubmit="kirimPesanan(event)">
+                    <div class="form-group">
+                        <label class="form-label">PILIH PAKET</label>
+                        <select id="pkgSelect" onchange="hitungTotal()" required><option value="">Memuat Paket...</option></select>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">JUMLAH</label>
+                            <input type="number" id="qtyInput" value="1" min="1" oninput="hitungTotal()" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">TOTAL HARGA</label>
+                            <div id="totalDisplay" style="padding:12px; background:#EFF6FF; color:var(--primary); font-weight:800; border-radius:10px; border:1px solid #BFDBFE;">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ALAMAT LENGKAP</label>
+                        <textarea id="addrInput" rows="2" placeholder="Nama Jalan, No Rumah, Patokan..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">NO. WHATSAPP (AKTIF)</label>
+                        <input type="tel" id="phoneInput" placeholder="08xxxxxxxxxx" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">METODE PEMBAYARAN</label>
+                        <select id="payMethod" onchange="toggleTransferBox()" required>
+                            <option value="cod">COD (Bayar Tunai ke Kurir)</option>
+                            <option value="transfer">Transfer Bank</option>
+                        </select>
+                    </div>
+
+                    <div id="transferBox" class="hidden" style="background:#F9FAFB; padding:15px; border-radius:12px; border:1px solid var(--border); margin-bottom:15px;">
+                        <small style="color:var(--text-sec); display:block; margin-bottom:10px;">Silakan transfer ke rekening berikut:</small>
+                        <div id="bankList">Loading...</div>
+                        
+                        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-camera"></i> Upload Bukti Transfer
+                        </div>
+                        <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(this)">
+                        <img id="filePreview" class="img-preview">
+                        <input type="hidden" id="fileBase64">
+                    </div>
+
+                    <button type="submit" id="btnSubmit" class="btn btn-primary">Kirim Pesanan</button>
+                </form>
+            </div>
+        </div>
+
+
+        <div id="view-chat" class="view-section">
+            <h3 style="margin-bottom:15px; padding-left:5px;">Pesan Masuk</h3>
+            <div id="contactList" style="display:flex; flex-direction:column; gap:0;">
+                <div style="text-align:center; padding:30px; color:#999;">Memuat Kontak...</div>
+            </div>
+        </div>
+
+
+        <div id="view-profile" class="view-section">
+            <div class="card" style="text-align:center;">
+                <div style="position:relative; width:80px; height:80px; margin:0 auto 10px;">
+                    <img src="" id="profAvatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--primary);">
+                    <label for="uplAvatar" style="position:absolute; bottom:0; right:0; background:var(--primary); color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid white;">
+                        <i class="fas fa-camera" style="font-size:12px;"></i>
+                    </label>
+                    <input type="file" id="uplAvatar" class="hidden" accept="image/*" onchange="gantiFoto(this)">
+                </div>
+                <h3 id="profName">User</h3>
+                <small id="profEmail">email@mail.com</small>
+                
+                <div id="kurirBadgeArea" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h4>Pengaturan Akun</h4>
+                <div class="form-group" style="margin-top:10px;">
+                    <label class="form-label">Ganti Nama</label>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="editNameInput" style="margin:0;">
+                        <button onclick="simpanNama()" class="btn btn-primary" style="width:auto; padding:0 15px;"><i class="fas fa-save"></i></button>
+                    </div>
+                </div>
+                
+                <button onclick="gantiPassword()" class="btn btn-outline" style="justify-content:flex-start;">
+                    <i class="fas fa-key"></i> Ganti Password
+                </button>
+
+                <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+
+                <div id="kurirRegBtnArea">
+                    </div>
+            </div>
+
+            <button onclick="doLogout()" class="btn btn-danger">Keluar Aplikasi</button>
+        </div>
+
+
+        <div id="view-history-agen" class="view-section">
+            <h3>Riwayat Agen</h3>
+            <div id="histListAgen" style="margin-top:15px;"></div>
+            <button onclick="navTo('home')" class="btn btn-outline" style="margin-top:20px;">Kembali</button>
+        </div>
+        
+        <div id="view-history-kurir" class="view-section">
+            <h3>Riwayat Pengantaran</h3>
+            <div id="histListKurir" style="margin-top:15px;"></div>
+            <button onclick="navTo('home')" class="btn btn-outline" style="margin-top:20px;">Kembali</button>
+        </div>
+
+    </div> <div id="chatOverlay" class="chat-overlay">
+        <div class="chat-header" id="chatHeaderBar">
+            <i class="fas fa-arrow-left" onclick="closeChat()" style="cursor:pointer; font-size:20px;"></i>
+            <img src="" id="chatRoomImg" style="width:35px; height:35px; border-radius:50%; background:white;">
+            <div style="flex:1;">
+                <div id="chatRoomName" style="font-weight:bold; font-size:14px; line-height:1.2;">Nama</div>
+                <div id="chatRoomRole" style="font-size:11px; opacity:0.9;">Status</div>
+            </div>
+        </div>
+        <div id="chatBody" class="chat-content"></div>
+        <div class="chat-footer">
+            <input type="text" id="chatMsgInput" placeholder="Ketik pesan..." style="margin:0; border-radius:20px; border:none; background:#f0f0f0;">
+            <button onclick="kirimPesan()" style="background:var(--primary); color:white; border:none; width:45px; height:45px; border-radius:50%; cursor:pointer; flex-shrink:0;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <div class="bottom-nav">
+        <div class="nav-icon active" onclick="switchTab('home')" id="nav-home">
+            <i class="fas fa-home"></i> Home
+        </div>
+        <div class="nav-icon" onclick="switchTab('chat')" id="nav-chat">
+            <i class="fas fa-comment-alt"></i> Chat
+        </div>
+        <div class="nav-icon" onclick="switchTab('profile')" id="nav-profile">
+            <i class="fas fa-user"></i> Profil
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getFirestore, doc, updateDoc, collection, addDoc, query, where, onSnapshot, serverTimestamp, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // --- 1. CONFIG (GANTI DENGAN PUNYA ANDA) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC__r1pvI9_Yr9LA-PxlFvMJqOyINV8OGw",
+            authDomain: "voucher-63a94.firebaseapp.com",
+            projectId: "voucher-63a94",
+            storageBucket: "voucher-63a94.firebasestorage.app",
+            messagingSenderId: "378654856866",
+            appId: "1:378654856866:web:5c02a841fd1fcf9480e9fb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // GLOBAL VARS
+        let user = null;
+        let mode = 'agen'; // 'agen' atau 'kurir'
+        let adminId = null;
+        let activeChatId = null;
+        let unsubChat = null;
+
+        // --- 2. AUTH & START ---
+        onAuthStateChanged(auth, async (u) => {
+            if (u) {
+                // Get Admin ID for Chat
+                const qAdmin = query(collection(db, "users"), where("role", "==", "admin"));
+                getDocs(qAdmin).then(s => { if(!s.empty) adminId = s.docs[0].id; });
+
+                // User Listener
+                onSnapshot(doc(db, "users", u.uid), (snap) => {
+                    user = { uid: u.uid, ...snap.data() };
+                    updateUI();
+                });
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // --- 3. UI UPDATER MASTER ---
+        function updateUI() {
+            // Header
+            document.getElementById('headerName').innerText = user.name;
+            document.getElementById('headerAvatar').src = user.photoUrl || "https://via.placeholder.com/40";
+            
+            // Profile Tab
+            document.getElementById('profName').innerText = user.name;
+            document.getElementById('profEmail').innerText = user.email;
+            document.getElementById('profAvatar').src = user.photoUrl || "https://via.placeholder.com/80";
+            document.getElementById('editNameInput').value = user.name;
+
+            // Kurir Logic
+            const swBtn = document.getElementById('switchBtn');
+            const regArea = document.getElementById('regKurirArea');
+            const btnArea = document.getElementById('kurirRegBtnArea');
+            const badge = document.getElementById('kurirBadgeArea');
+
+            // Reset
+            btnArea.innerHTML = ''; badge.innerHTML = '';
+
+            if(user.isKurir && user.kurirStatus === 'approved') {
+                swBtn.classList.remove('hidden');
+                badge.innerHTML = '<span class="badge st-done">Kurir Resmi</span>';
+            } else if (user.kurirStatus === 'pending') {
+                swBtn.classList.add('hidden');
+                badge.innerHTML = '<span class="badge st-pending">Verifikasi</span>';
+                btnArea.innerHTML = '<div style="background:#FFF7ED; color:#C2410C; padding:10px; border-radius:8px; font-size:12px; text-align:center;">Pendaftaran Kurir Sedang Ditinjau Admin.</div>';
+            } else {
+                swBtn.classList.add('hidden');
+                btnArea.innerHTML = `<button onclick="window.regKurir()" class="btn btn-kurir">Daftar Menjadi Kurir</button>`;
+            }
+
+            // Load Content based on Mode
+            if(mode === 'agen') {
+                document.getElementById('headerRole').innerText = 'Mitra Agen';
+                loadDataAgen();
+            } else {
+                document.getElementById('headerRole').innerText = 'Kurir Delivery';
+                loadDataKurir();
+            }
+        }
+
+        // --- 4. NAVIGATION SYSTEM ---
+        window.switchTab = (t) => {
+            document.querySelectorAll('.nav-icon').forEach(e => {
+                e.classList.remove('active');
+                if(mode === 'kurir') e.classList.remove('k-mode');
+            });
+            
+            const btn = document.getElementById(`nav-${t}`);
+            btn.classList.add('active');
+            if(mode === 'kurir') btn.classList.add('k-mode');
+
+            document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+            
+            if(t === 'home') document.getElementById(mode === 'agen' ? 'view-agen-home' : 'view-kurir-home').classList.add('active');
+            else if(t === 'chat') { document.getElementById('view-chat').classList.add('active'); loadContactList(); }
+            else if(t === 'profile') document.getElementById('view-profile').classList.add('active');
+        };
+
+        window.navTo = (viewName) => {
+            document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+            
+            // Map simple names to IDs
+            let target = '';
+            if(viewName === 'order') target = 'view-order';
+            else if(viewName === 'history-agen') target = 'view-history-agen';
+            else if(viewName === 'history-kurir') target = 'view-history-kurir';
+            else if(viewName === 'home') target = mode === 'agen' ? 'view-agen-home' : 'view-kurir-home';
+            
+            if(target) document.getElementById(target).classList.add('active');
+        };
+
+        window.toggleMode = () => {
+            mode = mode === 'agen' ? 'kurir' : 'agen';
+            
+            // UI Color & Text
+            const root = document.documentElement;
+            const btn = document.getElementById('switchBtn');
+            const txt = document.getElementById('switchText');
+            
+            if(mode === 'kurir') {
+                root.style.setProperty('--primary', '#F97316');
+                txt.innerText = 'Ke Agen';
+                btn.classList.add('active-kurir');
+            } else {
+                root.style.setProperty('--primary', '#2563EB');
+                txt.innerText = 'Ke Kurir';
+                btn.classList.remove('active-kurir');
+            }
+            
+            updateUI();
+            window.switchTab('home');
+        };
+
+        // --- 5. DATA AGEN ---
+        function loadDataAgen() {
+            // Paket
+            onSnapshot(collection(db, "paket_voucher"), (snap) => {
+                const s = document.getElementById('pkgSelect'); s.innerHTML = '<option value="">Pilih Paket...</option>';
+                snap.forEach(d => { const p=d.data(); s.innerHTML += `<option value="${p.price}__${p.name}">${p.name} - Rp ${p.price.toLocaleString()}</option>`; });
+            });
+            // Bank
+            onSnapshot(collection(db, "admin_accounts"), (snap) => {
+                const div = document.getElementById('bankList'); div.innerHTML = '';
+                snap.forEach(d => { const b=d.data(); div.innerHTML += `<div style="background:white; padding:8px; border-radius:8px; font-size:12px; border:1px solid #ddd; display:flex; justify-content:space-between; margin-bottom:5px;"><span>${b.bank}: <b>${b.no}</b></span> <button class="btn-copy" onclick="copy('${b.no}')">Salin</button></div>`; });
+            });
+            // Orders Active & History
+            onSnapshot(query(collection(db, "orders"), where("agenId", "==", user.uid), orderBy("createdAt", "desc")), (snap) => {
+                const act = document.getElementById('agenActiveOrders'); 
+                const his = document.getElementById('histListAgen');
+                act.innerHTML = ''; his.innerHTML = '';
+                let hasActive = false;
+
+                snap.forEach(d => {
+                    const o = d.data();
+                    const isDone = o.status === 'selesai' || o.status === 'ditolak';
+                    
+                    let badge = o.status==='proses'?'st-process':(isDone?'st-done':'st-pending');
+                    let kurirHTML = o.courierName ? `<div style="margin-top:8px; font-size:11px; background:#eff6ff; color:#1d4ed8; padding:5px; border-radius:6px;"><i class="fas fa-motorcycle"></i> Kurir: ${o.courierName}</div>` : '';
+                    let btn = o.status === 'proses' ? `<button onclick="window.confirmRec('${d.id}')" class="btn btn-success" style="margin-top:10px; font-size:12px; padding:8px;">Voucher Diterima</button>` : '';
+
+                    let html = `
+                    <div class="card" style="border-left:4px solid ${isDone?'green':'orange'}">
+                        <div style="display:flex; justify-content:space-between;">
+                            <b>${o.packageName} (${o.qty})</b>
+                            <span class="badge ${badge}">${o.status}</span>
+                        </div>
+                        <small style="color:gray;">Total: Rp ${o.totalPrice.toLocaleString()} (${o.paymentMethod.toUpperCase()})</small>
+                        ${kurirHTML}
+                        ${btn}
+                    </div>`;
+
+                    if(isDone) his.innerHTML += html;
+                    else { act.innerHTML += html; hasActive = true; }
+                });
+                if(!hasActive) act.innerHTML = '<div style="text-align:center; padding:20px; color:#999; font-size:12px;">Tidak ada pesanan aktif.</div>';
+            });
+        }
+
+        window.hitungTotal = () => {
+            const v = document.getElementById('pkgSelect').value; const q = document.getElementById('qtyInput').value;
+            if(v && q) document.getElementById('totalDisplay').innerText = "Rp " + (parseInt(v.split('__')[0]) * q).toLocaleString();
+        };
+        window.toggleTransferBox = () => { document.getElementById('transferBox').classList.toggle('hidden', document.getElementById('payMethod').value !== 'transfer'); };
+        window.handleFileSelect = (input) => {
+            const r = new FileReader();
+            r.onload = (e) => { document.getElementById('filePreview').src=e.target.result; document.getElementById('filePreview').style.display='block'; document.getElementById('fileBase64').value=e.target.result; };
+            if(input.files[0]) r.readAsDataURL(input.files[0]);
+        };
+        window.kirimPesanan = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit'); btn.innerHTML='Mengirim...'; btn.disabled=true;
+            try {
+                const [p, n] = document.getElementById('pkgSelect').value.split('__');
+                const m = document.getElementById('payMethod').value;
+                const pr = document.getElementById('fileBase64').value;
+                if(m==='transfer' && !pr) throw new Error("Upload bukti transfer!");
+                
+                await addDoc(collection(db, "orders"), {
+                    agenId:user.uid, agenName:user.name, agenAddress:document.getElementById('addrInput').value, wa:document.getElementById('phoneInput').value,
+                    packageName:n, qty:document.getElementById('qtyInput').value, totalPrice:p*document.getElementById('qtyInput').value,
+                    paymentMethod:m, proofImage:pr, status:'pending', createdAt:serverTimestamp()
+                });
+                alert("Pesanan Terkirim!"); e.target.reset(); window.switchTab('home');
+            } catch(er){ alert(er.message); }
+            btn.innerHTML='Kirim Pesanan'; btn.disabled=false;
+        };
+        window.confirmRec = (id) => { if(confirm("Pesanan Diterima?")) updateDoc(doc(db, "orders", id), { status:'selesai' }); };
+
+        // --- 6. DATA KURIR ---
+        function loadDataKurir() {
+            // STOK LOGIC: Masuk - Keluar = Sisa
+            onSnapshot(query(collection(db, "voucher_stok"), where("courierId", "==", user.uid)), (snap) => {
+                let masuk = 0; snap.forEach(d => masuk += parseInt(d.data().qty));
+                document.getElementById('valMasuk').innerText = masuk;
+                
+                onSnapshot(query(collection(db, "orders"), where("courierId", "==", user.uid), where("status", "==", "selesai")), (sOut) => {
+                    let keluar = 0; sOut.forEach(d => keluar += parseInt(d.data().qty));
+                    document.getElementById('valKeluar').innerText = keluar;
+                    document.getElementById('valSisa').innerText = (masuk - keluar);
+                });
+            });
+
+            // TUGAS & HISTORY
+            onSnapshot(query(collection(db, "orders"), where("courierId", "==", user.uid)), (snap) => {
+                const taskDiv = document.getElementById('kurirTaskList'); 
+                const histDiv = document.getElementById('histListKurir');
+                taskDiv.innerHTML = ''; histDiv.innerHTML = '';
+                
+                let tasks = []; snap.forEach(d => tasks.push({id:d.id, ...d.data()}));
+                // Grouping Sort
+                tasks.sort((a,b) => a.agenAddress.localeCompare(b.agenAddress));
+
+                if(tasks.length === 0) taskDiv.innerHTML = '<div style="text-align:center; padding:20px; color:#999; font-size:12px;">Belum ada tugas.</div>';
+
+                tasks.forEach(o => {
+                    if(o.status === 'selesai') {
+                        histDiv.innerHTML += `<div class="card" style="padding:15px; border-left:4px solid green;"><b>${o.agenName}</b><br><small style="color:green;">SELESAI</small></div>`;
+                    } else if(o.status === 'proses') {
+                        // WA Template
+                        let txt1 = `Halo ${o.agenName}, paket ${o.packageName} OTW ya.`;
+                        let txt2 = `Halo ${o.agenName}, saya sudah sampai.`;
+                        let txt3 = `Halo, mohon siapkan uang COD Rp ${o.totalPrice.toLocaleString()}.`;
+                        
+                        let waBtns = '';
+                        if(o.wa) {
+                            waBtns = `
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:10px;">
+                                <a href="https://wa.me/${o.wa}?text=${encodeURIComponent(txt1)}" target="_blank" class="btn-wa"><i class="fas fa-motorcycle"></i> OTW</a>
+                                <a href="https://wa.me/${o.wa}?text=${encodeURIComponent(txt2)}" target="_blank" class="btn-wa"><i class="fas fa-map-marker-alt"></i> SAMPAI</a>
+                                ${o.paymentMethod==='cod' ? `<a href="https://wa.me/${o.wa}?text=${encodeURIComponent(txt3)}" target="_blank" class="btn-wa" style="grid-column:span 2; background:#333; justify-content:center;">KONFIRMASI COD</a>` : ''}
+                            </div>`;
+                        }
+
+                        taskDiv.innerHTML += `
+                            <div class="card" style="border-left:5px solid var(--kurir);">
+                                <div style="display:flex; justify-content:space-between;"><b>${o.agenName}</b> <span class="badge st-cod">${o.paymentMethod}</span></div>
+                                <p style="font-size:12px; color:#555; margin:5px 0;"><i class="fas fa-map-pin" style="color:red"></i> ${o.agenAddress}</p>
+                                <div style="background:#FFF7ED; padding:8px; border-radius:8px; font-size:12px; margin-top:5px;">Tagihan: <b>Rp ${o.totalPrice.toLocaleString()}</b></div>
+                                ${waBtns}
+                                <button onclick="window.finishTask('${o.id}')" class="btn btn-primary" style="background:var(--success); margin-top:10px;">Selesai & Terima Bayar</button>
+                            </div>`;
+                    }
+                });
+            });
+        }
+        window.finishTask = (id) => { if(confirm("Selesaikan tugas?")) updateDoc(doc(db, "orders", id), { status:'selesai' }); };
+        window.openReportModal = () => { const r=prompt("Laporan (Rusak/Hilang):"); if(r) addDoc(collection(db, "catatan_kurir"), { courierName:user.name, message:r, createdAt:serverTimestamp() }).then(()=>alert("Terkirim")); };
+
+        // --- 7. CHAT (WA STYLE) ---
+        function loadContactList() {
+            const list = document.getElementById('contactList'); list.innerHTML = '';
+            // 1. Admin
+            addContact(list, adminId, "Admin Support", "Customer Service", "https://via.placeholder.com/40");
+            
+            // 2. Active Orders
+            let fieldMe = mode==='agen'?'agenId':'courierId';
+            let fieldThem = mode==='agen'?'courierId':'agenId';
+            let nameThem = mode==='agen'?'courierName':'agenName';
+
+            onSnapshot(query(collection(db, "orders"), where(fieldMe, "==", user.uid), where("status", "==", "proses")), (snap) => {
+                let seen = new Set();
+                snap.forEach(d => {
+                    const o = d.data();
+                    if(o[fieldThem] && !seen.has(o[fieldThem])) {
+                        seen.add(o[fieldThem]);
+                        addContact(list, o[fieldThem], o[nameThem], "Sedang dalam pesanan", "https://via.placeholder.com/40");
+                    }
+                });
+            });
+        }
+        function addContact(cont, id, name, desc, img) {
+            if(!id) return;
+            cont.innerHTML += `
+                <div style="display:flex; align-items:center; gap:15px; padding:15px; border-bottom:1px solid #eee; cursor:pointer; background:white;" onclick="window.openChat('${id}', '${name}')">
+                    <img src="${img}" style="width:45px; height:45px; border-radius:50%; background:#eee;">
+                    <div style="flex:1;">
+                        <div style="font-weight:700; font-size:14px;">${name}</div>
+                        <div style="font-size:12px; color:gray;">${desc}</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color:#ddd;"></i>
+                </div>`;
+        }
+        window.openChat = (id, name) => {
+            activeChatId = id;
+            document.getElementById('chatOverlay').style.display = 'flex';
+            document.getElementById('chatRoomName').innerText = name;
+            document.getElementById('chatRoomRole').innerText = id===adminId?'Admin':(mode==='agen'?'Kurir':'Agen');
+            
+            const head = document.getElementById('chatHeaderBar');
+            if(mode==='kurir') head.classList.add('k-theme'); else head.classList.remove('k-theme');
+
+            if(unsubChat) unsubChat();
+            const q = query(collection(db, "chats"), where("participants", "array-contains", user.uid), orderBy("createdAt", "asc"));
+            unsubChat = onSnapshot(q, (snap) => {
+                const box = document.getElementById('chatBody'); box.innerHTML = '';
+                snap.forEach(d => {
+                    const m = d.data();
+                    if(m.participants.includes(activeChatId)) {
+                        const cls = m.senderId===user.uid?'bubble-me':'bubble-them';
+                        box.innerHTML += `<div class="chat-bubble ${cls}">${m.text}</div>`;
+                    }
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        };
+        window.closeChat = () => { document.getElementById('chatOverlay').style.display='none'; };
+        window.kirimPesan = async () => {
+            const t = document.getElementById('chatMsgInput').value;
+            if(!t || !activeChatId) return;
+            await addDoc(collection(db, "chats"), { text:t, senderId:user.uid, receiverId:activeChatId, participants:[user.uid, activeChatId], createdAt:serverTimestamp() });
+            document.getElementById('chatMsgInput').value = '';
+        };
+
+        // --- 8. PROFIL ---
+        window.gantiFoto = (i) => { if(i.files[0]) { const r=new FileReader(); r.onload=(e)=>{ updateDoc(doc(db, "users", user.uid), { photoUrl:e.target.result }); alert("Foto Diupdate"); }; r.readAsDataURL(i.files[0]); } };
+        window.simpanNama = () => { updateDoc(doc(db, "users", user.uid), { name:document.getElementById('editNameInput').value }); alert("Nama Tersimpan"); };
+        window.regKurir = () => { if(confirm("Daftar Kurir?")) updateDoc(doc(db, "users", user.uid), { kurirStatus:'pending' }); };
+        window.gantiPassword = () => { const p=prompt("Password Baru:"); if(p) updatePassword(auth.currentUser, p).then(()=>alert("Sukses")).catch(e=>alert(e.message)); };
+        window.doLogout = () => signOut(auth);
+        window.copy = (t) => { navigator.clipboard.writeText(t); alert("Disalin"); };
+
+        // GLOBAL EXPOSE
+        window.daftarKurir = window.regKurir;
+        window.openChat = window.openChat;
+    </script>
+</body>
+</html>
